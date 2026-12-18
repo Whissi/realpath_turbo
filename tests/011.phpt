@@ -10,6 +10,9 @@ realpath_turbo.disable_dangerous_functions=0
 <?php
 var_dump(ini_get("realpath_turbo.disable_dangerous_functions"));
 var_dump(ini_get("disable_functions"));
---EXPECTF--
+var_dump(function_exists("link"), function_exists("symlink"));
+--EXPECT--
 string(1) "0"
 string(0) ""
+bool(true)
+bool(true)
