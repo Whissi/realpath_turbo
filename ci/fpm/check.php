@@ -24,6 +24,22 @@ if (PHP_SAPI === 'fpm-fcgi') {
 }
 
 require '/work/fcgi.inc';
+function requestBody($socket, $script)
+{
+    $client = class_exists('FPM\FastCGI\Client')
+        ? new FPM\FastCGI\Client($socket, 0, new FPM\FastCGI\StreamTransport())
+        : new Adoy\FastCGI\Client($socket, 0);
+    $response = $client->request(array(
+        'REQUEST_METHOD' => 'GET',
+        'SCRIPT_FILENAME' => $script
+    ), '');
+    $body = explode("\r\n\r\n", $response, 2);
+    if (!isset($body[1])) {
+        throw new RuntimeException("Invalid FastCGI response: " . $response);
+    }
+    return $body[1];
+}
+
 $startup = $argv[1];
 $opcache = $argv[2];
 $status = 0;
@@ -31,16 +47,9 @@ foreach (array(0, 1) as $pool) {
     $socket = "unix:///work/$pool.sock";
     $pid = null;
     for ($request = 1; $request <= 2; $request++) {
-        $client = class_exists('FPM\FastCGI\Client')
-            ? new FPM\FastCGI\Client($socket, 0, new FPM\FastCGI\StreamTransport())
-            : new Adoy\FastCGI\Client($socket, 0);
-        $response = $client->request(array(
-            'REQUEST_METHOD' => 'GET',
-            'SCRIPT_FILENAME' => __FILE__
-        ), '');
-        $body = explode("\r\n\r\n", $response, 2);
+        $response = requestBody($socket, __FILE__);
         $case = "startup=$startup pool=$pool opcache=$opcache request=$request";
-        $actual = isset($body[1]) ? json_decode($body[1], true) : null;
+        $actual = json_decode($response, true);
         if ($request === 1 && isset($actual['pid'])) {
             $pid = $actual['pid'];
         }
@@ -64,6 +73,23 @@ foreach (array(0, 1) as $pool) {
         } else {
             echo "PASS $case\n";
         }
+    }
+}
+
+$pid = null;
+foreach (array(0, 1, 0) as $site) {
+    $root = "/work/pool$site";
+    $response = requestBody('unix:///work/paths.sock', "$root/path.php");
+    $actual = json_decode($response, true);
+    if ($pid === null && isset($actual[0])) {
+        $pid = $actual[0];
+    }
+    $expected = array($pid, $root, (string) $site, false);
+    if (!$pid || $actual !== $expected) {
+        echo "FAIL PATH=$root expected ", json_encode($expected), ", got $response\n";
+        $status = 1;
+    } else {
+        echo "PASS PATH=$root startup=$startup opcache=$opcache\n";
     }
 }
 exit($status);
