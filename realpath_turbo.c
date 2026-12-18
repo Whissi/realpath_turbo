@@ -46,9 +46,30 @@ zend_module_entry realpath_turbo_module_entry = {
 ZEND_GET_MODULE(realpath_turbo)
 #endif
 
+/* MINIT changes the function table before FPM applies pool settings. */
+static PHP_INI_MH(rpt_update_link_policy)
+{
+	int startup = stage == PHP_INI_STAGE_STARTUP;
+	int previous = startup ? 0 : RPT_G(disable_dangerous_functions);
+#if PHP_VERSION_ID < 70000
+	int result = OnUpdateBool(entry, new_value, new_value_length,
+		mh_arg1, mh_arg2, mh_arg3, stage TSRMLS_CC);
+#else
+	int result = OnUpdateBool(entry, new_value, mh_arg1, mh_arg2, mh_arg3, stage);
+#endif
+
+	if (!startup && RPT_G(disable_dangerous_functions) != previous) {
+		RPT_G(disable_dangerous_functions) = previous;
+		php_error(E_WARNING, "realpath_turbo.disable_dangerous_functions can only be set "
+			"at startup in php.ini. Keeping the startup value (%d).", previous);
+		return FAILURE;
+	}
+	return result;
+}
+
 PHP_INI_BEGIN()
 	STD_PHP_INI_ENTRY("realpath_turbo.open_basedir",                  NULL, PHP_INI_SYSTEM, OnUpdateString, open_basedir, zend_realpath_turbo_globals, realpath_turbo_globals)
-	STD_PHP_INI_BOOLEAN("realpath_turbo.disable_dangerous_functions", "1", PHP_INI_SYSTEM, OnUpdateBool, disable_dangerous_functions, zend_realpath_turbo_globals, realpath_turbo_globals)
+	STD_PHP_INI_BOOLEAN("realpath_turbo.disable_dangerous_functions", "1", PHP_INI_SYSTEM, rpt_update_link_policy, disable_dangerous_functions, zend_realpath_turbo_globals, realpath_turbo_globals)
 PHP_INI_END()
 
 static int rpt_set_ini(char *name, char *value)
