@@ -60,3 +60,28 @@ jobs:
       - run: ci/test-packages.sh
         env:
           CONTAINER_ENGINE: docker
+
+  windows:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ts: [nts, ts]
+        php: ['8.5', '8.6']
+        include:
+          - php: '8.5'
+            runner: windows-2022
+          - php: '8.6'
+            runner: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: php/php-windows-builder/extension@v1
+        with:
+          php-version: ${{ matrix.php }}
+          arch: x64
+          ts: ${{ matrix.ts }}
+          args: --enable-realpath_turbo=shared
+          run-tests: true
