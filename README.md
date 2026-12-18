@@ -51,6 +51,24 @@ workaround:
 3. Adjust your `php.ini` to load and configure *realpath_turbo* extension.
 
 
+### Experimental Windows builds
+
+The Windows CI jobs target x64 PHP 8.5 and 8.6, both thread-safe (TS)
+and non-thread-safe (NTS). Match the DLL to the PHP version, architecture
+and thread safety shown by `php -i`. Windows installation via PIE remains
+disabled.
+
+Use a semicolon between Windows directories in `php.ini` and quote the
+entire list. For example, with PHP's own `open_basedir` left empty:
+
+```ini
+extension=php_realpath_turbo.dll
+realpath_turbo.open_basedir="C:\app;C:\shared"
+```
+
+See the [warning](#warning) before enabling the extension.
+
+
 ### Installing with PIE
 
 From a Git checkout or an extracted source archive, run the following
@@ -146,7 +164,6 @@ See http://www.php.net/security-note.php for more information.
 ## Testing with containers
 
 The Linux CLI test matrix covers PHP 5.6, 7.0–7.4 and 8.0–8.6.
-The project currently provides no Windows build or DLL.
 From a Git checkout, use Bash and Podman to test a single PHP version
 or the full matrix.
 
