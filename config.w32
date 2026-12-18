@@ -1,0 +1,5 @@
+ARG_ENABLE("realpath_turbo", "Enable realpath_turbo", "no");
+
+if (PHP_REALPATH_TURBO != "no") {
+    EXTENSION("realpath_turbo", "realpath_turbo.c");
+}

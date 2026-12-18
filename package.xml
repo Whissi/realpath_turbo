@@ -48,6 +48,7 @@
 			<file name="README.md" role="doc" />
 			<file name="composer.json" role="doc" />
 			<file name="config.m4" role="src" />
+			<file name="config.w32" role="src" />
 			<file name="realpath_turbo.c" role="src" />
 			<file name="realpath_turbo.h" role="src" />
 			<file name="realpath_turbo_private.h" role="src" />
