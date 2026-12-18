@@ -1,18 +1,20 @@
-#include "realpath_turbo.h"
-#include "realpath_turbo_private.h"
+#ifdef HAVE_CONFIG_H
+# include "config.h"
+#endif
 
-static zend_function_entry realpath_turbo_functions[] = {
-	PHP_FE_END
-};
+#include "realpath_turbo_private.h"
+#include <ext/standard/info.h>
 
 #define RPT_LINK "link"
 #define RPT_SYMLINK "symlink"
 static const char risky_functions[] = RPT_LINK "," RPT_SYMLINK;
 
+ZEND_DECLARE_MODULE_GLOBALS(realpath_turbo)
+
 zend_module_entry realpath_turbo_module_entry = {
 	STANDARD_MODULE_HEADER,
 	REALPATH_TURBO_EXTNAME,
-	realpath_turbo_functions,
+	NULL,
 	PHP_MINIT(realpath_turbo),
 	PHP_MSHUTDOWN(realpath_turbo),
 	PHP_RINIT(realpath_turbo),
@@ -25,8 +27,6 @@ zend_module_entry realpath_turbo_module_entry = {
 	NULL,
 	STANDARD_MODULE_PROPERTIES_EX
 };
-
-ZEND_DECLARE_MODULE_GLOBALS(realpath_turbo)
 
 #ifdef COMPILE_DL_REALPATH_TURBO
 ZEND_GET_MODULE(realpath_turbo)
@@ -119,7 +119,6 @@ PHP_MINFO_FUNCTION(realpath_turbo)
 	php_info_print_table_start();
 	php_info_print_table_header(2, "realpath_turbo support", "enabled");
 	php_info_print_table_row(2, "Version", REALPATH_TURBO_VERSION);
-	php_info_print_table_row(2, "Build Date", __DATE__ " " __TIME__);
 	php_info_print_table_row(2, "Creator", "Artur Graniszewski");
 	php_info_print_table_end();
 

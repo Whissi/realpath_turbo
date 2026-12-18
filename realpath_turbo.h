@@ -2,11 +2,6 @@
 #define REALPATH_TURBO_H
 
 #include "php.h"
-#include "main/php_config.h"
-
-#ifdef HAVE_CONFIG_H
-# include "config.h"
-#endif
 
 #if PHP_VERSION_ID < 50600
 # error "realpath_turbo requires PHP 5.6 or later"
