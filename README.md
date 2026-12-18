@@ -182,7 +182,7 @@ done
 Run `ci/test-fpm.sh 8.6` to test PHP-FPM pools, per-site configuration
 and cache reuse across requests, with OPcache enabled and disabled.
 
-### Debug and memory checks
+### Debug, memory and compatibility checks
 
 The following commands build PHP from source in containers. GitHub
 Actions runs them weekly and on demand. Set `CONTAINER_ENGINE=docker`
@@ -198,6 +198,9 @@ The first two modes also send 1,000 requests to a single PHP worker.
 Test `basedir_conflict.phpt` deliberately aborts request startup. PHP exits before
 module shutdown, so only this test runs with leak detection disabled
 under AddressSanitizer. Valgrind runs the full suite.
+
+The same workflow builds the extension and runs the PHPT suite against
+Windows x64 snapshots of PHP master in both TS and NTS mode.
 
 
 ## Further information
