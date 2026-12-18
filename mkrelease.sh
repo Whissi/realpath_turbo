@@ -37,11 +37,14 @@ export LC_ALL=C
 git log --no-color --no-decorate --no-notes --no-show-signature --no-patch \
     --pretty=medium --date=default --encoding=UTF-8 "$revision" >"$work/ChangeLog"
 
+python3 "$(dirname "$0")/ci/release-notes.py" "$revision" "$version" "$work"
+
 # Git uses the commit time for all entries, including the generated log.
 git -c tar.umask=0022 -c core.autocrlf=false archive --format=tar \
-    --prefix="$prefix/" --add-file="$work/ChangeLog" "$revision" -- \
-    CREDITS LICENSE README.md composer.json config.m4 config.w32 package.xml \
+    --prefix="$prefix/" --add-file="$work/ChangeLog" --add-file="$work/package.xml" "$revision" -- \
+    CREDITS LICENSE README.md composer.json config.m4 config.w32 \
     realpath_turbo.c realpath_turbo.h realpath_turbo_private.h tests | \
     bzip2 -9 >"$work/$prefix.tar.bz2"
 mv "$work/$prefix.tar.bz2" .
+mv "$work/notes.md" "$prefix.md"
 du -h "$prefix.tar.bz2"

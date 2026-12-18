@@ -23,7 +23,11 @@ mkdir "$work/rebuild"
 set -- "$work"/realpath_turbo-*.tar.bz2
 archive=${1##*/}
 cmp "$work/$archive" "$work/rebuild/$archive"
+notes=${archive%.tar.bz2}.md
+cmp "$work/$notes" "$work/rebuild/$notes"
 
+# Expand the package filename inside the container.
+# shellcheck disable=SC2016
 "${CONTAINER_ENGINE:-podman}" run --rm --network=none -v "$work:/packages:ro" \
     docker.io/library/php:8.4-cli sh -ec '
         mkdir /work
@@ -31,6 +35,7 @@ cmp "$work/$archive" "$work/rebuild/$archive"
         tar -xjf /packages/realpath_turbo-*.tar.bz2 --strip-components=1
         pear package-validate package.xml
         pecl package package.xml
+        test -f "$(basename /packages/realpath_turbo-*.tar.bz2 .tar.bz2).tgz"
         php /packages/pie.phar install -n
         php --ri realpath_turbo
     '
