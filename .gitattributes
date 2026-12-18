@@ -1,0 +1,2 @@
+# Shell interpreters read a trailing CR as part of the command.
+*.sh text eol=lf
