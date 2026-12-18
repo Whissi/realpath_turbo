@@ -64,6 +64,8 @@
 				<file name="020.phpt" role="test" />
 				<file name="021.phpt" role="test" />
 				<file name="022.phpt" role="test" />
+				<file name="023.phpt" role="test" />
+				<file name="024.phpt" role="test" />
 				<file name="100.phpt" role="test" />
 				<file name="101.phpt" role="test" />
 				<file name="102.phpt" role="test" />
@@ -72,6 +74,12 @@
 				<file name="include3.php" role="test" />
 				<file name="skipif.inc" role="test" />
 				<file name="test_realpath_turbo_effect.php" role="test" />
+				<dir name="first">
+					<file name="data.txt" role="test" />
+				</dir>
+				<dir name="second">
+					<file name="data.txt" role="test" />
+				</dir>
 			</dir>
 		</dir>
 	</contents>
