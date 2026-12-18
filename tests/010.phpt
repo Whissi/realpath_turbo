@@ -11,19 +11,20 @@ realpath_turbo.disable_dangerous_functions=0
 var_dump(ini_get("realpath_turbo.disable_dangerous_functions"));
 var_dump(ini_get("disable_functions"));
 
-// Ensure the symlink function is not disable
-$l = __DIR__ . '/testlink';
-try {
-    symlink(PHP_BINARY, $l);
-} catch (Error $e) {
-    // Expected exception on PHP 8, else only a warning
-	if (!strpos($e->getMessage(), 'undefined function symlink')) {
-		echo $e->getMessage() . "\n";
-	}
-}
-var_dump(unlink($l));
-
---EXPECTF--
+var_dump(function_exists("date"));
+$target = __FILE__ . ".link";
+var_dump(link(__FILE__, $target));
+var_dump(unlink($target));
+var_dump(symlink(__FILE__, $target));
+var_dump(unlink($target));
+--CLEAN--
+<?php
+@unlink(__DIR__ . '/010.php.link');
+--EXPECT--
 string(1) "0"
 string(4) "date"
+bool(false)
+bool(true)
+bool(true)
+bool(true)
 bool(true)
