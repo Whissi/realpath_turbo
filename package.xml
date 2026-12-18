@@ -74,6 +74,9 @@
 					<file name="value.inc" role="test" />
 					<file name="data.txt" role="test" />
 				</dir>
+				<dir name="windows">
+					<file name="basedir_multiple.phpt" role="test" />
+				</dir>
 				<dir name="second">
 					<file name="data.txt" role="test" />
 				</dir>
