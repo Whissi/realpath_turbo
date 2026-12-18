@@ -8,7 +8,7 @@
 
 #define RPT_LINK "link"
 #define RPT_SYMLINK "symlink"
-static const char risky_functions[] = RPT_LINK "," RPT_SYMLINK;
+#define RPT_RISKY_FUNCTIONS RPT_LINK "," RPT_SYMLINK
 
 ZEND_DECLARE_MODULE_GLOBALS(realpath_turbo)
 
@@ -55,12 +55,12 @@ static int rpt_set_ini(char *name, char *value)
 /* Keep one copy of each name we disable, followed by the other INI entries. */
 static char *rpt_disabled_functions(const char *list)
 {
-	const char *p = list ? list : "";
-	char *combined = safe_emalloc(1, strlen(p), sizeof(risky_functions) + 1);
+	const char *p = list;
+	char *combined = safe_emalloc(1, strlen(p), sizeof(RPT_RISKY_FUNCTIONS) + 1);
 	char *out = combined;
 
-	memcpy(out, risky_functions, sizeof(risky_functions) - 1);
-	out += sizeof(risky_functions) - 1;
+	memcpy(out, RPT_RISKY_FUNCTIONS, sizeof(RPT_RISKY_FUNCTIONS) - 1);
+	out += sizeof(RPT_RISKY_FUNCTIONS) - 1;
 	while (*p) {
 		size_t len;
 
@@ -99,9 +99,18 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 
 	/* MINIT disables the functions. Reflect that in the request's INI value. */
 	if (RPT_G(disable_dangerous_functions)) {
-		char *combined = rpt_disabled_functions(RPT_DISABLED_FUNCTIONS());
-		int result = rpt_set_ini("disable_functions", combined);
-		efree(combined);
+		const char *list = RPT_DISABLED_FUNCTIONS();
+		int result;
+
+		if (!list || !*list) {
+			result = rpt_set_ini("disable_functions", RPT_RISKY_FUNCTIONS);
+		} else if (strcmp(list, RPT_RISKY_FUNCTIONS) == 0) {
+			return SUCCESS;
+		} else {
+			char *combined = rpt_disabled_functions(list);
+			result = rpt_set_ini("disable_functions", combined);
+			efree(combined);
+		}
 		if (result == FAILURE) {
 			RPT_WARNING("Failed to update disable_functions for realpath_turbo.");
 			return FAILURE;
@@ -121,7 +130,7 @@ PHP_MINIT_FUNCTION(realpath_turbo)
 		zend_disable_function(ZEND_STRL(RPT_LINK) TSRMLS_CC);
 		zend_disable_function(ZEND_STRL(RPT_SYMLINK) TSRMLS_CC);
 #else
-		zend_disable_functions(risky_functions);
+		zend_disable_functions(RPT_RISKY_FUNCTIONS);
 #endif
 	}
 	return SUCCESS;
