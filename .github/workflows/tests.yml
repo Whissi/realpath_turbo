@@ -55,6 +55,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          # The source archive includes the full Git history as ChangeLog.
+          fetch-depth: 0
           persist-credentials: false
       - run: composer validate --strict
       - run: ci/test-packages.sh

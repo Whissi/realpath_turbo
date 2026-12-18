@@ -6,6 +6,11 @@ if [[ $# != 1 || ! $1 =~ ^[0-9][0-9A-Za-z._-]*$ ]]; then
     exit 64
 fi
 
+if [[ $(git rev-parse --is-shallow-repository) == true ]]; then
+    echo "A complete ChangeLog requires full history. Run git fetch --unshallow." >&2
+    exit 1
+fi
+
 prefix="realpath_turbo-$1"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
