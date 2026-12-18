@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 # Expand PHP paths and test counts inside the container.
 # shellcheck disable=SC2016
 tar -cf - config.m4 realpath_turbo.c realpath_turbo*.h tests/*.phpt tests/*.inc \
-    tests/include?.php tests/test_realpath_turbo_effect.php |
+    tests/first tests/second tests/include?.php tests/test_realpath_turbo_effect.php |
     "${CONTAINER_ENGINE:-podman}" run --rm -i --network=none \
         "docker.io/library/php:${version}-cli" sh -ec '
         mkdir /work
