@@ -5,6 +5,11 @@ set -euo pipefail
 for pool in 0 1; do
     mkdir "/work/pool$pool"
     printf '%s' "$pool" >"/work/pool$pool/data"
+    cp ci/fpm/path.php "/work/pool$pool/path.php"
+    cat >>php.ini <<INI
+[PATH=/work/pool$pool]
+realpath_turbo.open_basedir = /work/pool$pool
+INI
     cat <<CONF
 [pool$pool]
 listen = /work/$pool.sock
@@ -18,6 +23,16 @@ php_admin_value[realpath_turbo.disable_dangerous_functions] = $pool
 CONF
 done >fpm.conf
 
+# One more worker serves both sites using only administrator-owned PATH sections.
+cat >>fpm.conf <<'CONF'
+[paths]
+listen = /work/paths.sock
+user = www-data
+group = www-data
+pm = static
+pm.max_children = 1
+CONF
+
 # Recent PHP versions bundle OPcache, older images ship it separately.
 opcache_args=()
 if [[ -f $(php-config --extension-dir)/opcache.so ]]; then
@@ -29,7 +44,7 @@ for opcache in 0 1; do
     for startup in 0 1; do
         : >php.log
         chown www-data php.log
-        php-fpm -n "${opcache_args[@]}" -d opcache.enable="$opcache" \
+        PHP_INI_SCAN_DIR='' php-fpm -c /work/php.ini "${opcache_args[@]}" -d opcache.enable="$opcache" \
             -d opcache.file_update_protection=0 -F -y /work/fpm.conf \
             -d extension=/work/modules/realpath_turbo.so \
             -d display_errors=0 -d log_errors=1 -d error_log=/work/php.log \
@@ -37,7 +52,7 @@ for opcache in 0 1; do
         master=$!
         trap 'kill "$master" 2>/dev/null || true' EXIT
         for _ in {1..100}; do
-            [[ -S 0.sock && -S 1.sock ]] && break
+            [[ -S 0.sock && -S 1.sock && -S paths.sock ]] && break
             kill -0 "$master"
             sleep 0.05
         done
