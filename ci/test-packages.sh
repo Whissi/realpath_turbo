@@ -13,7 +13,16 @@ echo "16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ffe1946d  $work/pi
 # Exercise the release archive, including its file list, in a disposable PHP installation.
 repo=$(git rev-parse --absolute-git-dir)
 release_script="$PWD/mkrelease.sh"
+mkdir "$work/rebuild"
 (cd "$work" && GIT_DIR="$repo" "$release_script" 0.0.0-ci)
+(
+    cd "$work/rebuild"
+    umask 077
+    TZ=Pacific/Auckland GIT_DIR="$repo" "$release_script" 0.0.0-ci
+)
+archive=realpath_turbo-0.0.0-ci.tar.bz2
+cmp "$work/$archive" "$work/rebuild/$archive"
+
 "${CONTAINER_ENGINE:-podman}" run --rm --network=none -v "$work:/packages:ro" \
     docker.io/library/php:8.4-cli sh -ec '
         mkdir /work
