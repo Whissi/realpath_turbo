@@ -14,7 +14,7 @@ trap 'exit 1' HUP INT QUIT ABRT TERM
 # Keep the release and its changelog on the same committed revision.
 revision=$(git rev-parse HEAD)
 git archive --prefix="$prefix/" "$revision" -- \
-    CREDITS LICENSE README.md config.m4 package.xml realpath_turbo.c \
+    CREDITS LICENSE README.md composer.json config.m4 package.xml realpath_turbo.c \
     realpath_turbo.h realpath_turbo_private.h tests | tar -xf - -C "$work"
 git log "$revision" >"$work/$prefix/ChangeLog"
 
