@@ -37,10 +37,13 @@ PHP_INI_END()
 
 PHP_RINIT_FUNCTION(realpath_turbo)
 {
-	char *rpt_open_basedir = INI_STR("realpath_turbo.open_basedir");
-	char *disabled_functions = INI_STR("disable_functions");
+	char *rpt_open_basedir = RPT_G(open_basedir);
+#if PHP_VERSION_ID >= 70000
+	const char *disabled_functions = zend_ini_string(ZEND_STRL("disable_functions"), 0);
+#else
+	const char *disabled_functions = INI_STR("disable_functions");
+#endif
 	char *disabled_functions_new;
-	zend_bool do_disable_dangerous_functions = INI_BOOL("realpath_turbo.disable_dangerous_functions");
 #if PHP_MAJOR_VERSION >= 7
 	zend_string *ini_name, *ini_value;
 #endif
@@ -66,7 +69,7 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 #endif
 	}
 
-	if (do_disable_dangerous_functions) {
+	if (RPT_G(disable_dangerous_functions)) {
 		// check disabled functions for symlink and link entries
 		if(strlen(disabled_functions) > 0) {
 			disabled_functions_new = emalloc(strlen(disabled_functions) + strlen(risky_functions) + 2);
@@ -98,7 +101,7 @@ PHP_MINIT_FUNCTION(realpath_turbo)
 {
 	REGISTER_INI_ENTRIES();
 
-	if (INI_BOOL("realpath_turbo.disable_dangerous_functions")) {
+	if (RPT_G(disable_dangerous_functions)) {
 #if PHP_MAJOR_VERSION < 8
 		/* pasted from zend_disable_functions in PHP 8 */
 		const char *s = NULL, *e = risky_functions;
