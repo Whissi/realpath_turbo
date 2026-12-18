@@ -12,6 +12,19 @@
 
 ZEND_DECLARE_MODULE_GLOBALS(realpath_turbo)
 
+static PHP_GINIT_FUNCTION(realpath_turbo)
+{
+	realpath_turbo_globals->disabled_functions.input = NULL;
+	realpath_turbo_globals->disabled_functions.merged = NULL;
+}
+
+static PHP_GSHUTDOWN_FUNCTION(realpath_turbo)
+{
+	if (realpath_turbo_globals->disabled_functions.input) {
+		pefree(realpath_turbo_globals->disabled_functions.input, 1);
+	}
+}
+
 zend_module_entry realpath_turbo_module_entry = {
 	STANDARD_MODULE_HEADER,
 	REALPATH_TURBO_EXTNAME,
@@ -23,8 +36,8 @@ zend_module_entry realpath_turbo_module_entry = {
 	PHP_MINFO(realpath_turbo),
 	REALPATH_TURBO_VERSION,
 	PHP_MODULE_GLOBALS(realpath_turbo),
-	NULL,
-	NULL,
+	PHP_GINIT(realpath_turbo),
+	PHP_GSHUTDOWN(realpath_turbo),
 	NULL,
 	STANDARD_MODULE_PROPERTIES_EX
 };
@@ -53,11 +66,9 @@ static int rpt_set_ini(char *name, char *value)
 }
 
 /* Keep one copy of each name we disable, followed by the other INI entries. */
-static char *rpt_disabled_functions(const char *list)
+static void rpt_merge_disabled_functions(char *out, const char *list)
 {
 	const char *p = list;
-	char *combined = safe_emalloc(1, strlen(p), sizeof(RPT_RISKY_FUNCTIONS) + 1);
-	char *out = combined;
 
 	memcpy(out, RPT_RISKY_FUNCTIONS, sizeof(RPT_RISKY_FUNCTIONS) - 1);
 	out += sizeof(RPT_RISKY_FUNCTIONS) - 1;
@@ -78,7 +89,25 @@ static char *rpt_disabled_functions(const char *list)
 		p += len;
 	}
 	*out = '\0';
-	return combined;
+}
+
+/* INI values may be request-owned. Keep one private copy per worker/thread,
+ * with the merged list immediately after the input in the same allocation. */
+static char *rpt_disabled_functions(const char *list, rpt_function_list *cache)
+{
+	if (!cache->input || strcmp(cache->input, list) != 0) {
+		size_t len = strlen(list);
+		char *copy = safe_pemalloc(2, len, sizeof(RPT_RISKY_FUNCTIONS) + 2, 1);
+
+		memcpy(copy, list, len + 1);
+		rpt_merge_disabled_functions(copy + len + 1, list);
+		if (cache->input) {
+			pefree(cache->input, 1);
+		}
+		cache->input = copy;
+		cache->merged = copy + len + 1;
+	}
+	return cache->merged;
 }
 
 PHP_RINIT_FUNCTION(realpath_turbo)
@@ -107,9 +136,9 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 		} else if (strcmp(list, RPT_RISKY_FUNCTIONS) == 0) {
 			return SUCCESS;
 		} else {
-			char *combined = rpt_disabled_functions(list);
+			char *combined = rpt_disabled_functions(list,
+				&RPT_G(disabled_functions));
 			result = rpt_set_ini("disable_functions", combined);
-			efree(combined);
 		}
 		if (result == FAILURE) {
 			RPT_WARNING("Failed to update disable_functions for realpath_turbo.");
