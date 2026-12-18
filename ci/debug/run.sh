@@ -36,10 +36,10 @@ case $mode in
         # shutdown. Only skip leak detection for that deliberate abort.
         tests=()
         for test in tests/*.phpt; do
-            if [[ $test != tests/021.phpt ]]; then tests+=("$test"); fi
+            if [[ $test != tests/basedir_conflict.phpt ]]; then tests+=("$test"); fi
         done
         run_tests "${tests[@]}"
-        ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 run_tests tests/021.phpt
+        ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 run_tests tests/basedir_conflict.phpt
         ;;
     master)
         run_tests tests/*.phpt
