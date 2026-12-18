@@ -96,6 +96,23 @@ degradation.
 See http://www.php.net/security-note.php for more information.
 
 
+## Testing with containers
+
+The Linux CLI test matrix covers PHP 5.6, 7.0–7.4 and 8.0–8.6.
+From a Git checkout, use Bash and Podman to test a single PHP version
+or the full matrix.
+
+```sh
+ci/test.sh 8.6
+
+for version in 5.6 7.{0..4} 8.{0..6}; do
+    ci/test.sh "$version" || break
+done
+```
+
+GitHub Actions runs the same script with `CONTAINER_ENGINE=docker`.
+
+
 ## Further information
 
  - http://php.webtutor.pl/en/2011/06/02/running-php-on-nfs-huge-performance-problems-and-one-simple-solution/
