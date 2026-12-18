@@ -33,3 +33,15 @@ jobs:
       - run: ci/test.sh "${{ matrix.php }}"
         env:
           CONTAINER_ENGINE: docker
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: composer validate --strict
+      - run: ci/test-packages.sh
+        env:
+          CONTAINER_ENGINE: docker
