@@ -17,7 +17,6 @@
 
 ZEND_BEGIN_MODULE_GLOBALS(realpath_turbo)
 	char      *open_basedir;
-	zend_bool  safe_mode;
 	zend_bool  disable_dangerous_functions;
 ZEND_END_MODULE_GLOBALS(realpath_turbo)
 

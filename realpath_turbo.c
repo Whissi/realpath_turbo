@@ -32,18 +32,12 @@ ZEND_GET_MODULE(realpath_turbo)
 
 PHP_INI_BEGIN()
 	STD_PHP_INI_ENTRY("realpath_turbo.open_basedir",                  NULL, PHP_INI_SYSTEM, OnUpdateString, open_basedir, zend_realpath_turbo_globals, realpath_turbo_globals)
-#if (PHP_MAJOR_VERSION == 5) && (PHP_MINOR_VERSION < 4)
-	STD_PHP_INI_BOOLEAN("realpath_turbo.safe_mode",                   "0", PHP_INI_SYSTEM, OnUpdateBool, safe_mode, zend_realpath_turbo_globals, realpath_turbo_globals)
-#endif
 	STD_PHP_INI_BOOLEAN("realpath_turbo.disable_dangerous_functions", "1", PHP_INI_SYSTEM, OnUpdateBool, disable_dangerous_functions, zend_realpath_turbo_globals, realpath_turbo_globals)
 PHP_INI_END()
 
 PHP_RINIT_FUNCTION(realpath_turbo)
 {
 	char *rpt_open_basedir = INI_STR("realpath_turbo.open_basedir");
-#if (PHP_MAJOR_VERSION == 5) && (PHP_MINOR_VERSION < 4)
-	zend_bool *do_safe_mode = INI_BOOL("realpath_turbo.safe_mode");
-#endif
 	char *disabled_functions = INI_STR("disable_functions");
 	char *disabled_functions_new;
 	zend_bool do_disable_dangerous_functions = INI_BOOL("realpath_turbo.disable_dangerous_functions");
@@ -71,17 +65,6 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 		zend_string_release(ini_value);
 #endif
 	}
-
-#if (PHP_MAJOR_VERSION == 5) && (PHP_MINOR_VERSION < 4)
-	if (do_safe_mode) {
-		if (PG(safe_mode) && *PG(safe_mode)) {
-			php_error_docref(NULL TSRMLS_CC, E_WARNING, "safe_mode already set! Please disable safe_mode and only use realpath_turbo.safe_mode option. realpath_turbo will not have any effect when safe_mode is already enabled.");
-			return FAILURE;
-		}
-
-		zend_alter_ini_entry("safe_mode", sizeof("safe_mode"), "1", 1, PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
-	}
-#endif
 
 	if (do_disable_dangerous_functions) {
 		// check disabled functions for symlink and link entries
