@@ -100,6 +100,27 @@ warning and the startup value stays in effect. If the startup value is
 You can still configure `realpath_turbo.open_basedir` separately for each
 pool using `php_admin_value[realpath_turbo.open_basedir]`.
 
+For example, add this line to the relevant FPM pool configuration.
+
+```ini
+php_admin_value[realpath_turbo.open_basedir] = /srv/site-a:/usr/share/php
+```
+
+If one pool serves several applications, you can instead put a section
+for each script directory at the end of the administrator-managed
+`php.ini`. Leave the global directory settings empty.
+
+```ini
+[PATH=/srv/site-a]
+realpath_turbo.open_basedir = "/srv/site-a:/usr/share/php"
+
+[PATH=/srv/site-b]
+realpath_turbo.open_basedir = "/srv/site-b:/usr/share/php"
+```
+
+The extension's settings cannot be changed through `.user.ini`. The
+[shared hosting warning](#warning) applies to both configurations.
+
 
 ## Warning
 
