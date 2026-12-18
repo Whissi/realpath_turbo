@@ -182,9 +182,13 @@ under AddressSanitizer. Valgrind runs the full suite.
 ## Further information
 
  - http://php.webtutor.pl/en/2011/06/02/running-php-on-nfs-huge-performance-problems-and-one-simple-solution/
+   ([archived copy](https://web.archive.org/web/20180315195127/http://php.webtutor.pl/en/2011/06/02/running-php-on-nfs-huge-performance-problems-and-one-simple-solution/))
 
  - http://php.webtutor.pl/en/2011/07/01/running-php-on-nfs-new-version-of-turbo_realpath-extension/
+   ([archived copy](https://web.archive.org/web/20180308143016/http://php.webtutor.pl/en/2011/07/01/running-php-on-nfs-new-version-of-turbo_realpath-extension/))
 
  - http://php.webtutor.pl/en/2011/07/12/running-php-on-nfs-version-1-2-of-turbo_realpath-extension/
+   ([archived copy](https://web.archive.org/web/20180303015926/http://php.webtutor.pl/en/2011/07/12/running-php-on-nfs-version-1-2-of-turbo_realpath-extension/))
 
  - http://php.webtutor.pl/en/2013/05/13/running-php-on-nfs-version-1-3-of-turbo_realpath-extension/
+   ([archived copy](https://web.archive.org/web/20180308144815/http://php.webtutor.pl/en/2013/05/13/running-php-on-nfs-version-1-3-of-turbo_realpath-extension/))
