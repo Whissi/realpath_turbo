@@ -8,6 +8,10 @@
 # include "config.h"
 #endif
 
+#if PHP_VERSION_ID < 50600
+# error "realpath_turbo requires PHP 5.6 or later"
+#endif
+
 #define REALPATH_TURBO_VERSION "2.0.0"
 #define REALPATH_TURBO_EXTNAME "realpath_turbo"
 
