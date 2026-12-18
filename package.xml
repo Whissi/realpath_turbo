@@ -60,10 +60,9 @@
 				<file name="links_opt_out.phpt" role="test" />
 				<file name="links_opt_out_native.phpt" role="test" />
 				<file name="020.phpt" role="test" />
-				<file name="021.phpt" role="test" />
-				<file name="022.phpt" role="test" />
-				<file name="023.phpt" role="test" />
-				<file name="024.phpt" role="test" />
+				<file name="basedir_conflict.phpt" role="test" />
+				<file name="basedir_multiple.phpt" role="test" />
+				<file name="basedir_runtime.phpt" role="test" />
 				<file name="100.phpt" role="test" />
 				<file name="101.phpt" role="test" />
 				<file name="102.phpt" role="test" />

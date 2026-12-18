@@ -174,7 +174,7 @@ ci/test-debug.sh master      # Current php-src master, for early compatibility c
 ```
 
 The first two modes also send 1,000 requests to a single PHP worker.
-Test `021.phpt` deliberately aborts request startup. PHP exits before
+Test `basedir_conflict.phpt` deliberately aborts request startup. PHP exits before
 module shutdown, so only this test runs with leak detection disabled
 under AddressSanitizer. Valgrind runs the full suite.
 
