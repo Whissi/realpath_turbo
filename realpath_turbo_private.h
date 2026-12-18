@@ -1,19 +1,8 @@
 #ifndef REALPATH_TURBO_PRIVATE_H
 #define REALPATH_TURBO_PRIVATE_H
 
-#include <php.h>
-#include "main/php_config.h"
-
-#ifdef HAVE_CONFIG_H
-# include "config.h"
-#endif
-
-#ifdef ZTS
-#  include "TSRM.h"
-#endif
-
-#include <php_ini.h>           /* for PHP_INI_* constant */
-#include <ext/standard/info.h> /* for php_info_print_table_* */
+#include "realpath_turbo.h"
+#include <php_ini.h>
 
 ZEND_BEGIN_MODULE_GLOBALS(realpath_turbo)
 	char      *open_basedir;
@@ -36,7 +25,5 @@ PHP_MSHUTDOWN_FUNCTION(realpath_turbo);
 #else
 #define RPT_G(v) (realpath_turbo_globals.v)
 #endif
-
-ZEND_EXTERN_MODULE_GLOBALS(realpath_turbo)
 
 #endif /* REALPATH_TURBO_PRIVATE_H */
