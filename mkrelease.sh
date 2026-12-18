@@ -1,101 +1,23 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# From <sysexits.h>
-declare -r     EX_OK=0   # Everything is fine. No error.
-declare -r  EX_ERROR=1   # General error.
-declare -r  EX_USAGE=64  # Command line error, e.g. invalid argument
-declare -r  EX_IOERR=74  # An error occurred while doing I/O on some file
-declare -r EX_CONFIG=78  # Something was found in an unconfigured or misconfigured state.
-
-cleanup() {
-	if [[ -n "${D}" && -d "${D}" ]] ; then
-		echo ">>> Cleaning working directory ‘${D}’"
-		rm -rf "${D}"
-	fi
-	
-	return 0
-}
-
-##
-# Die.
-#
-# Usage: die <exit_code> <message>
-die() {
-	local status=$1
-	shift
-
-	cleanup
-
-	print_error ""
-	print_error "${@}"
-
-	exit $status
-}
-
-##
-# Prints an error message to stderr.
-print_error() {
-	echo >&2 -e "$@"
-}
-
-if [ $# != 1 ] ; then
-	die ${EX_USAGE} "Need version argument"
+if [[ $# != 1 || ! $1 =~ ^[0-9][0-9A-Za-z._-]*$ ]]; then
+    echo "Usage: $0 VERSION" >&2
+    exit 64
 fi
 
-if [[ -n ${1/[0-9]*} ]] ; then
-	die ${EX_USAGE} "Invalid version argument"
-fi
+prefix="realpath_turbo-$1"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT QUIT ABRT TERM
 
-VERSION=$1
-NAME="realpath_turbo"
-GITREF="HEAD"
-DISTPREFIX="${NAME}-${VERSION}"
-DISTFILE="${DISTPREFIX}.tar.bz2"
+# Keep the release and its changelog on the same committed revision.
+revision=$(git rev-parse HEAD)
+git archive --prefix="$prefix/" "$revision" -- \
+    CREDITS LICENSE README.md config.m4 package.xml realpath_turbo.c \
+    realpath_turbo.h realpath_turbo_private.h tests | tar -xf - -C "$work"
+git log "$revision" >"$work/$prefix/ChangeLog"
 
-trap "die $? 'Terminated!'" SIGHUP SIGINT SIGQUIT SIGABRT SIGTERM
-
-
-D=$(mktemp -d)
-if [[ $? -ne 0 ]] ; then
-	die ${EX_IOERR} "Couldn't create temporary folder!"
-fi
-
-WORKING_DIR="${D}/${DISTPREFIX}"
-mkdir "${WORKING_DIR}"
-if [[ $? -ne 0 ]] ; then
-	die ${EX_IOERR} "Failed to create ‘${WORKING_DIR}’!"
-fi
-
-echo ">>> Building release tree"
-git checkout-index --force --all --prefix="${WORKING_DIR}/"
-if [[ $? -ne 0 ]] ; then
-	die ${EX_ERROR} "Failed to copy files from the git repository index to the working dir ‘${WORKING_DIR}’!"
-fi
-
-if [[ -f "${WORKING_DIR}/${0##*/}" ]] ; then
-	echo ">>> Removing myself from release tree"
-	rm "${WORKING_DIR}/${0##*/}"
-fi
-
-echo ">>> Removing unnecessary files"
-rm "${WORKING_DIR}/.gitignore" || die ${EX_ERROR} "Failed to delete .gitignore!"
-rm -rf "${WORKING_DIR}/.github" "${WORKING_DIR}/ci" || die ${EX_ERROR} "Failed to remove CI files!"
-
-echo ">>> Creating Changelog"
-git log >"${WORKING_DIR}/ChangeLog"
-if [[ $? -ne 0 ]] ; then
-	die ${EX_ERROR} "Failed to create ChangeLog from git!"
-fi
-
-echo ">>> Creating release tarball ‘${DISTFILE}’"
-tar -caf "${DISTFILE}" --owner=0 --group=0 --format=posix --mode=a+rX -C "$D" "${DISTPREFIX}"
-if [[ $? -ne 0 ]] ; then
-	die ${EX_ERROR} "Failed to create tarball!"
-fi
-
-cleanup
-
-du -h "$PWD/${DISTFILE}"
-
-
-exit 0
+tar -cjf "$prefix.tar.bz2" --owner=0 --group=0 --format=posix --mode=a+rX \
+    -C "$work" "$prefix"
+du -h "$prefix.tar.bz2"
