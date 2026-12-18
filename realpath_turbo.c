@@ -57,28 +57,19 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 
 	if (basedir && *basedir) {
 		if (PG(open_basedir) && *PG(open_basedir)) {
-			php_error_docref(NULL
-#if PHP_VERSION_ID < 70000
-				TSRMLS_CC
-#endif
-				, E_WARNING, "open_basedir already set! Please unset open_basedir and only use "
-				"realpath_turbo.open_basedir option. realpath_turbo will not have any effect "
-				"when open_basedir is already set.");
+			RPT_WARNING("Both open_basedir and realpath_turbo.open_basedir are set. "
+				"Clear open_basedir to use realpath_turbo.open_basedir.");
 			return FAILURE;
 		}
 		if (rpt_set_ini("open_basedir", basedir) == FAILURE) {
-			php_error(E_WARNING, "Failed to activate realpath_turbo.open_basedir");
+			RPT_WARNING("Failed to apply realpath_turbo.open_basedir to open_basedir.");
 			return FAILURE;
 		}
 	}
 
 	/* MINIT disables the functions. Reflect that in the request's INI value. */
 	if (RPT_G(disable_dangerous_functions)) {
-#if PHP_VERSION_ID >= 70000
-		const char *disabled = zend_ini_string(ZEND_STRL("disable_functions"), 0);
-#else
-		const char *disabled = INI_STR("disable_functions");
-#endif
+		const char *disabled = RPT_DISABLED_FUNCTIONS();
 		char *combined;
 		int result;
 
@@ -86,7 +77,10 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 			disabled && *disabled ? "," : "", disabled ? disabled : "");
 		result = rpt_set_ini("disable_functions", combined);
 		efree(combined);
-		return result;
+		if (result == FAILURE) {
+			RPT_WARNING("Failed to update disable_functions for realpath_turbo.");
+			return FAILURE;
+		}
 	}
 
 	return SUCCESS;
@@ -97,7 +91,7 @@ PHP_MINIT_FUNCTION(realpath_turbo)
 	REGISTER_INI_ENTRIES();
 
 	if (RPT_G(disable_dangerous_functions)) {
-#if PHP_MAJOR_VERSION < 8
+#if PHP_VERSION_ID < 80000
 		/* PHP 5 includes the trailing NUL in its function table lookup. */
 		zend_disable_function(ZEND_STRL(RPT_LINK) TSRMLS_CC);
 		zend_disable_function(ZEND_STRL(RPT_SYMLINK) TSRMLS_CC);
