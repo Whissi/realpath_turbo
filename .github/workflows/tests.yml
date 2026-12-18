@@ -62,22 +62,20 @@ jobs:
           CONTAINER_ENGINE: docker
 
   windows:
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.php == '8.6' && 'windows-2025-vs2026' || 'windows-2022' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         ts: [nts, ts]
-        php: ['8.5', '8.6']
-        include:
-          - php: '8.5'
-            runner: windows-2022
-          - php: '8.6'
-            runner: windows-2025-vs2026
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Load the root config.w32 on older PHP versions
+        if: matrix.php == '7.4' || matrix.php == '8.0'
+        run: Copy-Item ci/phpize-legacy.bat phpize.bat
       - uses: php/php-windows-builder/extension@v1
         with:
           php-version: ${{ matrix.php }}
