@@ -53,7 +53,7 @@ workaround:
 
 ### Experimental Windows builds
 
-The Windows CI jobs target x64 PHP 8.5 and 8.6, both thread-safe (TS)
+The Windows CI jobs target x64 PHP 7.4 and 8.0–8.6, both thread-safe (TS)
 and non-thread-safe (NTS). Match the DLL to the PHP version, architecture
 and thread safety shown by `php -i`. Windows installation via PIE remains
 disabled.
