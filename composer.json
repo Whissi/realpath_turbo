@@ -1,0 +1,27 @@
+{
+    "name": "whissi/realpath_turbo",
+    "description": "Use the PHP realpath cache with open_basedir restrictions",
+    "type": "php-ext",
+    "license": "BSD-2-Clause",
+    "authors": [
+        {
+            "name": "Artur Graniszewski",
+            "role": "Creator"
+        },
+        {
+            "name": "Thomas Deutschmann",
+            "role": "Maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Whissi/realpath_turbo/issues",
+        "source": "https://github.com/Whissi/realpath_turbo"
+    },
+    "require": {
+        "php": ">=5.6"
+    },
+    "php-ext": {
+        "extension-name": "realpath_turbo",
+        "os-families-exclude": ["windows"]
+    }
+}

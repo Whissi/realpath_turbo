@@ -46,6 +46,7 @@
 			<file name="CREDITS" role="doc" />
 			<file name="LICENSE" role="doc" />
 			<file name="README.md" role="doc" />
+			<file name="composer.json" role="doc" />
 			<file name="config.m4" role="src" />
 			<file name="realpath_turbo.c" role="src" />
 			<file name="realpath_turbo.h" role="src" />

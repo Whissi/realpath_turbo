@@ -51,6 +51,20 @@ workaround:
 3. Adjust your `php.ini` to load and configure *realpath_turbo* extension.
 
 
+### Installing with PIE
+
+From a Git checkout or an extracted source archive, run the following
+commands with [PIE](https://github.com/php/pie) installed.
+
+```sh
+pie install
+php --ri realpath_turbo
+```
+
+If PIE has already enabled the extension, omit the `extension=` line in
+the example below. Review the [warning](#warning) before configuring it.
+
+
 ## Configuration
 
 ```ini
