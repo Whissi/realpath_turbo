@@ -69,6 +69,9 @@
 				<file name="100.phpt" role="test" />
 				<file name="101.phpt" role="test" />
 				<file name="102.phpt" role="test" />
+				<file name="103.phpt" role="test" />
+				<file name="104.phpt" role="test" />
+				<file name="105.phpt" role="test" />
 				<file name="include1.php" role="test" />
 				<file name="include2.php" role="test" />
 				<file name="include3.php" role="test" />
