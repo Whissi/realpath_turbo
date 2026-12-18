@@ -7,7 +7,7 @@
 # error "realpath_turbo requires PHP 5.6 or later"
 #endif
 
-#define REALPATH_TURBO_VERSION "2.0.0"
+#define REALPATH_TURBO_VERSION "2.1.0"
 #define REALPATH_TURBO_EXTNAME "realpath_turbo"
 
 extern zend_module_entry realpath_turbo_module_entry;
