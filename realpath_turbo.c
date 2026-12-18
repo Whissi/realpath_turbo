@@ -5,7 +5,9 @@ static zend_function_entry realpath_turbo_functions[] = {
 	PHP_FE_END
 };
 
-static const char *risky_functions = "link,symlink";
+#define RPT_LINK "link"
+#define RPT_SYMLINK "symlink"
+static const char risky_functions[] = RPT_LINK "," RPT_SYMLINK;
 
 zend_module_entry realpath_turbo_module_entry = {
 	STANDARD_MODULE_HEADER,
@@ -103,28 +105,9 @@ PHP_MINIT_FUNCTION(realpath_turbo)
 
 	if (RPT_G(disable_dangerous_functions)) {
 #if PHP_MAJOR_VERSION < 8
-		/* pasted from zend_disable_functions in PHP 8 */
-		const char *s = NULL, *e = risky_functions;
-		while (*e) {
-			switch (*e) {
-				case ' ':
-				case ',':
-					if (s) {
-						zend_disable_function((char *)s, e - s TSRMLS_CC);
-						s = NULL;
-					}
-					break;
-				default:
-					if (!s) {
-						s = e;
-					}
-					break;
-			}
-			e++;
-		}
-		if (s) {
-			zend_disable_function((char *)s, e - s TSRMLS_CC);
-		}
+		/* PHP 5 includes the trailing NUL in its function table lookup. */
+		zend_disable_function(ZEND_STRL(RPT_LINK) TSRMLS_CC);
+		zend_disable_function(ZEND_STRL(RPT_SYMLINK) TSRMLS_CC);
 #else
 		zend_disable_functions(risky_functions);
 #endif
