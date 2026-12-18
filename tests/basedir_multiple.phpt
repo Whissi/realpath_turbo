@@ -1,7 +1,9 @@
 --TEST--
 realpath_turbo: allow both configured roots and deny their parent
 --SKIPIF--
-<?php require __DIR__ . '/skipif.inc';
+<?php
+if (PATH_SEPARATOR !== ':') die('skip Unix path lists only');
+require __DIR__ . '/skipif.inc';
 --INI--
 open_basedir=
 realpath_turbo.open_basedir="{PWD}/first:{PWD}/second"
