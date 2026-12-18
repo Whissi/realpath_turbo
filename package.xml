@@ -52,29 +52,25 @@
 			<file name="realpath_turbo.h" role="src" />
 			<file name="realpath_turbo_private.h" role="src" />
 			<dir name="tests">
-				<file name="module_info.phpt" role="test" />
+				<file name="basedir_conflict.phpt" role="test" />
+				<file name="basedir_multiple.phpt" role="test" />
+				<file name="basedir_runtime.phpt" role="test" />
+				<file name="cache_clear.phpt" role="test" />
+				<file name="cache_native.phpt" role="test" />
+				<file name="cache_turbo.phpt" role="test" />
+				<file name="cache_unrestricted.phpt" role="test" />
+				<file name="cache_zero.phpt" role="test" />
 				<file name="links_default.phpt" role="test" />
 				<file name="links_exact.phpt" role="test" />
 				<file name="links_merge.phpt" role="test" />
 				<file name="links_normalize.phpt" role="test" />
 				<file name="links_opt_out.phpt" role="test" />
 				<file name="links_opt_out_native.phpt" role="test" />
-				<file name="020.phpt" role="test" />
-				<file name="basedir_conflict.phpt" role="test" />
-				<file name="basedir_multiple.phpt" role="test" />
-				<file name="basedir_runtime.phpt" role="test" />
-				<file name="100.phpt" role="test" />
-				<file name="101.phpt" role="test" />
-				<file name="102.phpt" role="test" />
-				<file name="103.phpt" role="test" />
-				<file name="104.phpt" role="test" />
-				<file name="105.phpt" role="test" />
-				<file name="include1.php" role="test" />
-				<file name="include2.php" role="test" />
-				<file name="include3.php" role="test" />
+				<file name="module_info.phpt" role="test" />
 				<file name="skipif.inc" role="test" />
-				<file name="test_realpath_turbo_effect.php" role="test" />
 				<dir name="first">
+					<file name="cache_probe.inc" role="test" />
+					<file name="value.inc" role="test" />
 					<file name="data.txt" role="test" />
 				</dir>
 				<dir name="second">
