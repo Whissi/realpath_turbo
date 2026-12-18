@@ -4,7 +4,13 @@
 #include "realpath_turbo.h"
 #include <php_ini.h>
 
+typedef struct {
+	char *input;
+	char *merged;
+} rpt_function_list;
+
 ZEND_BEGIN_MODULE_GLOBALS(realpath_turbo)
+	rpt_function_list disabled_functions;
 	char      *open_basedir;
 #if PHP_VERSION_ID >= 80000
 	bool       disable_dangerous_functions;
