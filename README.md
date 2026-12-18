@@ -146,6 +146,7 @@ See http://www.php.net/security-note.php for more information.
 ## Testing with containers
 
 The Linux CLI test matrix covers PHP 5.6, 7.0–7.4 and 8.0–8.6.
+The project currently provides no Windows build or DLL.
 From a Git checkout, use Bash and Podman to test a single PHP version
 or the full matrix.
 
@@ -157,8 +158,25 @@ for version in 5.6 7.{0..4} 8.{0..6}; do
 done
 ```
 
-Run `ci/test-fpm.sh 8.6` to test conflicting and matching settings in two
-PHP-FPM pools. GitHub Actions runs both scripts with `CONTAINER_ENGINE=docker`.
+Run `ci/test-fpm.sh 8.6` to test PHP-FPM pools, per-site configuration
+and cache reuse across requests, with OPcache enabled and disabled.
+
+### Debug and memory checks
+
+The following commands build PHP from source in containers. GitHub
+Actions runs them weekly and on demand. Set `CONTAINER_ENGINE=docker`
+to use Docker instead of Podman for any of the test scripts.
+
+```sh
+ci/test-debug.sh debug       # Debug build and Valgrind
+ci/test-debug.sh sanitizers  # AddressSanitizer and UndefinedBehaviorSanitizer
+ci/test-debug.sh master      # Current php-src master, for early compatibility checks
+```
+
+The first two modes also send 1,000 requests to a single PHP worker.
+Test `021.phpt` deliberately aborts request startup. PHP exits before
+module shutdown, so only this test runs with leak detection disabled
+under AddressSanitizer. Valgrind runs the full suite.
 
 
 ## Further information
