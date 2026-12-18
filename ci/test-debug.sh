@@ -17,6 +17,6 @@ esac
 image="localhost/rpt-$mode"
 "$engine" build --build-arg mode="$mode" --build-arg revision="$revision" -t "$image" ci/debug
 tar -cf - config.m4 realpath_turbo.c realpath_turbo*.h tests/*.phpt tests/*.inc \
-    tests/first tests/second tests/include?.php tests/test_realpath_turbo_effect.php |
+    tests/first tests/second |
     "$engine" run -i --rm --network=none \
         "$image" bash /run-tests.sh "$mode"
