@@ -17,7 +17,7 @@ tar -cf - config.m4 realpath_turbo.c realpath_turbo*.h tests/*.phpt tests/*.inc 
         php -v
         phpize
         ./configure
-        make -j2
+        make -j2 CFLAGS="-O2 -Wall -Wextra -Werror -Wno-unused-parameter"
         php -n -d extension="$PWD/modules/realpath_turbo.so" --ri realpath_turbo
         export NO_INTERACTION=1 REPORT_EXIT_STATUS=1 TEST_PHP_ARGS="-n --show-diff"
         make test >results.log 2>&1 || { cat results.log; exit 1; }
