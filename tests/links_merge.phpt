@@ -4,7 +4,7 @@ realpath_turbo: add both functions to an existing list
 <?php require __DIR__ . '/skipif.inc';
 --INI--
 open_basedir=
-realpath_turbo.open_basedir={PWD}
+realpath_turbo.open_basedir="{PWD}"
 realpath_turbo.disable_dangerous_functions=1
 disable_functions="touch"
 --FILE--

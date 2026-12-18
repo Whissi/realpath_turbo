@@ -3,7 +3,7 @@ realpath_turbo: native open_basedir restricts reads and turns caching off
 --SKIPIF--
 <?php require __DIR__ . '/skipif.inc';
 --INI--
-open_basedir={PWD}/first
+open_basedir="{PWD}/first"
 realpath_turbo.open_basedir=
 realpath_cache_size=4096K
 --FILE--

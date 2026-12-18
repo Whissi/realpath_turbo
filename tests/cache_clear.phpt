@@ -4,11 +4,11 @@ realpath_turbo: resolve the same path again after clearing the cache
 <?php require __DIR__ . '/skipif.inc';
 --INI--
 open_basedir=
-realpath_turbo.open_basedir={PWD}
+realpath_turbo.open_basedir="{PWD}"
 realpath_cache_size=4096K
 --FILE--
 <?php
-$file = __DIR__ . '/first/data.txt';
+$file = __DIR__ . DIRECTORY_SEPARATOR . 'first' . DIRECTORY_SEPARATOR . 'data.txt';
 for ($i = 0; $i < 2; $i++) {
     clearstatcache(true);
     var_dump(isset(realpath_cache_get()[$file]));

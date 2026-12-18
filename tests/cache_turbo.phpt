@@ -4,7 +4,7 @@ realpath_turbo: cache the included file and enforce realpath_turbo.open_basedir
 <?php require __DIR__ . '/skipif.inc';
 --INI--
 open_basedir=
-realpath_turbo.open_basedir={PWD}/first
+realpath_turbo.open_basedir="{PWD}/first"
 realpath_cache_size=4096K
 --FILE--
 <?php
