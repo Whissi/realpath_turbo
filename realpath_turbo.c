@@ -4,6 +4,7 @@
 
 #include "realpath_turbo_private.h"
 #include <ext/standard/info.h>
+#include <string.h>
 
 #define RPT_LINK "link"
 #define RPT_SYMLINK "symlink"
@@ -51,6 +52,35 @@ static int rpt_set_ini(char *name, char *value)
 #endif
 }
 
+/* Keep one copy of each name we disable, followed by the other INI entries. */
+static char *rpt_disabled_functions(const char *list)
+{
+	const char *p = list ? list : "";
+	char *combined = safe_emalloc(1, strlen(p), sizeof(risky_functions) + 1);
+	char *out = combined;
+
+	memcpy(out, risky_functions, sizeof(risky_functions) - 1);
+	out += sizeof(risky_functions) - 1;
+	while (*p) {
+		size_t len;
+
+		p += strspn(p, " ,");
+		len = strcspn(p, " ,");
+		if (!len) {
+			break;
+		}
+		if (!(len == sizeof(RPT_LINK) - 1 && !memcmp(p, RPT_LINK, len)) &&
+		    !(len == sizeof(RPT_SYMLINK) - 1 && !memcmp(p, RPT_SYMLINK, len))) {
+			*out++ = ',';
+			memcpy(out, p, len);
+			out += len;
+		}
+		p += len;
+	}
+	*out = '\0';
+	return combined;
+}
+
 PHP_RINIT_FUNCTION(realpath_turbo)
 {
 	char *basedir = RPT_G(open_basedir);
@@ -69,13 +99,8 @@ PHP_RINIT_FUNCTION(realpath_turbo)
 
 	/* MINIT disables the functions. Reflect that in the request's INI value. */
 	if (RPT_G(disable_dangerous_functions)) {
-		const char *disabled = RPT_DISABLED_FUNCTIONS();
-		char *combined;
-		int result;
-
-		spprintf(&combined, 0, "%s%s%s", risky_functions,
-			disabled && *disabled ? "," : "", disabled ? disabled : "");
-		result = rpt_set_ini("disable_functions", combined);
+		char *combined = rpt_disabled_functions(RPT_DISABLED_FUNCTIONS());
+		int result = rpt_set_ini("disable_functions", combined);
 		efree(combined);
 		if (result == FAILURE) {
 			RPT_WARNING("Failed to update disable_functions for realpath_turbo.");
