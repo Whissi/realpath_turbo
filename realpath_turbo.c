@@ -37,63 +37,56 @@ PHP_INI_BEGIN()
 	STD_PHP_INI_BOOLEAN("realpath_turbo.disable_dangerous_functions", "1", PHP_INI_SYSTEM, OnUpdateBool, disable_dangerous_functions, zend_realpath_turbo_globals, realpath_turbo_globals)
 PHP_INI_END()
 
+static int rpt_set_ini(char *name, char *value)
+{
+#if PHP_VERSION_ID < 70000
+	return zend_alter_ini_entry(name, strlen(name) + 1, value, strlen(value),
+		PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
+#else
+	zend_string *key = zend_string_init(name, strlen(name), 0);
+	int result = zend_alter_ini_entry_chars(key, value, strlen(value),
+		PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
+	zend_string_release(key);
+	return result;
+#endif
+}
+
 PHP_RINIT_FUNCTION(realpath_turbo)
 {
-	char *rpt_open_basedir = RPT_G(open_basedir);
-#if PHP_VERSION_ID >= 70000
-	const char *disabled_functions = zend_ini_string(ZEND_STRL("disable_functions"), 0);
-#else
-	const char *disabled_functions = INI_STR("disable_functions");
-#endif
-	char *disabled_functions_new;
-#if PHP_MAJOR_VERSION >= 7
-	zend_string *ini_name, *ini_value;
-#endif
+	char *basedir = RPT_G(open_basedir);
 
-	if (rpt_open_basedir && *rpt_open_basedir) {
+	if (basedir && *basedir) {
 		if (PG(open_basedir) && *PG(open_basedir)) {
-#if PHP_MAJOR_VERSION >= 7
-			php_error_docref(NULL, E_WARNING, "open_basedir already set! Please unset open_basedir and only use realpath_turbo.open_basedir option. realpath_turbo will not have any effect when open_basedir is already set.");
-#else
-			php_error_docref(NULL TSRMLS_CC, E_WARNING, "open_basedir already set! Please unset open_basedir and only use realpath_turbo.open_basedir option. realpath_turbo will not have any effect when open_basedir is already set.");
+			php_error_docref(NULL
+#if PHP_VERSION_ID < 70000
+				TSRMLS_CC
 #endif
+				, E_WARNING, "open_basedir already set! Please unset open_basedir and only use "
+				"realpath_turbo.open_basedir option. realpath_turbo will not have any effect "
+				"when open_basedir is already set.");
 			return FAILURE;
 		}
-#if PHP_MAJOR_VERSION < 7
-		zend_alter_ini_entry("open_basedir", sizeof("open_basedir"), rpt_open_basedir, strlen(rpt_open_basedir), PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
-#else
-		ini_name  = zend_string_init(ZEND_STRL("open_basedir"), 0);
-		ini_value = zend_string_init(rpt_open_basedir, strlen(rpt_open_basedir), 0);
-
-		zend_alter_ini_entry(ini_name, ini_value, PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
-		zend_string_release(ini_name);
-		zend_string_release(ini_value);
-#endif
+		if (rpt_set_ini("open_basedir", basedir) == FAILURE) {
+			php_error(E_WARNING, "Failed to activate realpath_turbo.open_basedir");
+			return FAILURE;
+		}
 	}
 
+	/* MINIT disables the functions. Reflect that in the request's INI value. */
 	if (RPT_G(disable_dangerous_functions)) {
-		// check disabled functions for symlink and link entries
-		if(strlen(disabled_functions) > 0) {
-			disabled_functions_new = emalloc(strlen(disabled_functions) + strlen(risky_functions) + 2);
-			strcpy(disabled_functions_new, risky_functions);
-			strcat(disabled_functions_new, ",");
-			strcat(disabled_functions_new, disabled_functions);
-		} else {
-			disabled_functions_new = emalloc(strlen(risky_functions) + 1);
-			strcpy(disabled_functions_new, risky_functions);
-		}
-#if PHP_MAJOR_VERSION < 7
-		zend_alter_ini_entry("disable_functions", sizeof("disable_functions"), disabled_functions_new, strlen(disabled_functions_new), PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
+#if PHP_VERSION_ID >= 70000
+		const char *disabled = zend_ini_string(ZEND_STRL("disable_functions"), 0);
 #else
-		ini_name   = zend_string_init(ZEND_STRL("disable_functions"), 0);
-		ini_value  = zend_string_init(disabled_functions_new, strlen(disabled_functions_new), 0);
-
-		zend_alter_ini_entry(ini_name, ini_value, PHP_INI_SYSTEM, PHP_INI_STAGE_ACTIVATE);
-		zend_string_release(ini_name);
-		zend_string_release(ini_value);
+		const char *disabled = INI_STR("disable_functions");
 #endif
+		char *combined;
+		int result;
 
-		efree(disabled_functions_new);
+		spprintf(&combined, 0, "%s%s%s", risky_functions,
+			disabled && *disabled ? "," : "", disabled ? disabled : "");
+		result = rpt_set_ini("disable_functions", combined);
+		efree(combined);
+		return result;
 	}
 
 	return SUCCESS;
