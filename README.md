@@ -89,6 +89,18 @@ open_basedir = ""
 ```
 
 
+### PHP-FPM pools
+
+Set `realpath_turbo.disable_dangerous_functions` in the startup `php.ini`.
+The extension disables `link()` and `symlink()` at module startup, before
+PHP-FPM applies pool settings. A conflicting pool setting triggers a
+warning and the startup value stays in effect. If the startup value is
+`0`, setting it to `1` in a pool cannot disable these functions.
+
+You can still configure `realpath_turbo.open_basedir` separately for each
+pool using `php_admin_value[realpath_turbo.open_basedir]`.
+
+
 ## Warning
 
 It is very important to deactivate **any** PHP function which can be used
@@ -124,7 +136,8 @@ for version in 5.6 7.{0..4} 8.{0..6}; do
 done
 ```
 
-GitHub Actions runs the same script with `CONTAINER_ENGINE=docker`.
+Run `ci/test-fpm.sh 8.6` to test conflicting and matching settings in two
+PHP-FPM pools. GitHub Actions runs both scripts with `CONTAINER_ENGINE=docker`.
 
 
 ## Further information
