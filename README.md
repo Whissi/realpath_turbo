@@ -55,8 +55,7 @@ workaround:
 
 The Windows CI jobs target x64 PHP 7.4 and 8.0–8.6, both thread-safe (TS)
 and non-thread-safe (NTS). Match the DLL to the PHP version, architecture
-and thread safety shown by `php -i`. Windows installation via PIE remains
-disabled.
+and thread safety shown by `php -i`.
 
 Use a semicolon between Windows directories in `php.ini` and quote the
 entire list. For example, with PHP's own `open_basedir` left empty:
@@ -71,8 +70,13 @@ See the [warning](#warning) before enabling the extension.
 
 ### Installing with PIE
 
-From a Git checkout or an extracted source archive, run the following
-commands with [PIE](https://github.com/php/pie) installed.
+On Windows, [PIE](https://github.com/php/pie) requires a release with a
+matching prebuilt DLL. Once such a release is available, install it with
+`pie install whissi/realpath_turbo` and verify it with
+`php --ri realpath_turbo`.
+
+On Unix, run these commands from a Git checkout or an extracted source
+archive with PIE installed.
 
 ```sh
 pie install
