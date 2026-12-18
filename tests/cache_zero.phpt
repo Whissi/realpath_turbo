@@ -4,7 +4,7 @@ realpath_turbo: a zero cache size keeps restrictions active without caching
 <?php require __DIR__ . '/skipif.inc';
 --INI--
 open_basedir=
-realpath_turbo.open_basedir={PWD}/first
+realpath_turbo.open_basedir="{PWD}/first"
 realpath_cache_size=0
 --FILE--
 <?php

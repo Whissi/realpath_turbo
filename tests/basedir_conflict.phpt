@@ -3,8 +3,8 @@ realpath_turbo: reject conflicting settings before script execution (#23)
 --SKIPIF--
 <?php require __DIR__ . '/skipif.inc';
 --INI--
-open_basedir={PWD}/first
-realpath_turbo.open_basedir={PWD}/second
+open_basedir="{PWD}/first"
+realpath_turbo.open_basedir="{PWD}/second"
 --FILE--
 <?php
 echo "unexpected script execution";

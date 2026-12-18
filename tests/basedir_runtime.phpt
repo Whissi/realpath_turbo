@@ -4,7 +4,7 @@ realpath_turbo: reject runtime removal or widening of the restriction
 <?php require __DIR__ . '/skipif.inc';
 --INI--
 open_basedir=
-realpath_turbo.open_basedir={PWD}/first
+realpath_turbo.open_basedir="{PWD}/first"
 --FILE--
 <?php
 var_dump(@ini_set('realpath_turbo.open_basedir', ''));
