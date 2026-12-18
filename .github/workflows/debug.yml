@@ -1,0 +1,30 @@
+name: PHP debug and memory checks
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/debug.yml'
+      - 'ci/test-debug.sh'
+      - 'ci/debug/**'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [debug, sanitizers, master]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ci/test-debug.sh "${{ matrix.mode }}"
+        env:
+          CONTAINER_ENGINE: docker
