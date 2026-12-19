@@ -170,4 +170,4 @@ jobs:
           fi
           (cd assets && sha256sum --check SHA256SUMS)
           gh release create "$tag" assets/* --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --title "realpath_turbo ${tag#v}" --notes-file notes.md
+            --verify-tag --draft --title "$tag" --notes-file notes.md
