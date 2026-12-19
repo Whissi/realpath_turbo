@@ -1,2 +1,10 @@
 # Shell interpreters read a trailing CR as part of the command.
 *.sh text eol=lf
+
+# Keep CI and release tooling out of source archives.
+/.github export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/ci export-ignore
+/mkrelease.sh export-ignore
+/RELEASING.md export-ignore
