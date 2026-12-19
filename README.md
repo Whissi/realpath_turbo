@@ -34,6 +34,32 @@ workaround:
 
 ## How to install *realpath_turbo*
 
+### Installing with PIE
+
+Use [PIE](https://github.com/php/pie) to install
+[whissi/realpath_turbo](https://packagist.org/packages/whissi/realpath_turbo)
+from Packagist on Unix or Windows. Verify the installation with PHP.
+
+```sh
+pie install whissi/realpath_turbo
+php --ri realpath_turbo
+```
+
+On Unix, PIE builds the extension from source. On Windows, PIE downloads
+the matching prebuilt DLL from
+[GitHub Releases](https://github.com/Whissi/realpath_turbo/releases).
+See [Experimental Windows builds](#experimental-windows-builds) for supported
+PHP versions.
+
+If PIE has already enabled the extension, omit the `extension=` line in
+the examples below. Review the [warning](#warning) before configuring it.
+
+To build a local checkout or extracted source archive on Unix, run
+`pie install` in the source directory instead.
+
+
+### Building from source on Unix
+
 1. Download the *realpath_turbo* source code.
 
 2. Extract and compile the extension
@@ -53,7 +79,7 @@ workaround:
 
 ### Experimental Windows builds
 
-The Windows CI jobs target x64 PHP 7.4 and 8.0–8.6, both thread-safe (TS)
+We provide x64 DLLs for PHP 7.4 and 8.0–8.6, both thread-safe (TS)
 and non-thread-safe (NTS). Match the DLL to the PHP version, architecture
 and thread safety shown by `php -i`.
 
@@ -66,25 +92,6 @@ realpath_turbo.open_basedir="C:\app;C:\shared"
 ```
 
 See the [warning](#warning) before enabling the extension.
-
-
-### Installing with PIE
-
-On Windows, [PIE](https://github.com/php/pie) requires a release with a
-matching prebuilt DLL. Once such a release is available, install it with
-`pie install whissi/realpath_turbo` and verify it with
-`php --ri realpath_turbo`.
-
-On Unix, run these commands from a Git checkout or an extracted source
-archive with PIE installed.
-
-```sh
-pie install
-php --ri realpath_turbo
-```
-
-If PIE has already enabled the extension, omit the `extension=` line in
-the example below. Review the [warning](#warning) before configuring it.
 
 
 ## Configuration
